@@ -1,0 +1,245 @@
+<!DOCTYPE html> <!--Declara tipo do Documento HTML-->
+<html lang="pt-BR">  <!--Liguagem -->
+
+<head> <!--meta dados-->
+    <meta charset="UTF-8"> <!--configaraçoes de caracteres-->
+    <title>jogos</title> <!--nome do arquivo/sistema-->
+    <style>
+    body{
+    font-family: 'Rubik', sans-serif;
+    text-align: center;
+    background: #CCD1D9;
+}
+.glow-on-hover {
+    width: 185px;
+    height: 35px;
+    border: none;
+    outline: none;
+    color: #fff;
+    background: #111;
+    cursor: pointer;
+    position: relative;
+    z-index: 0;
+    border-radius: 10px;
+}
+
+.glow-on-hover:before {
+    content: '';
+    background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+    position: absolute;
+    top: -2px;
+    left:-2px;
+    background-size: 400%;
+    z-index: -1;
+    filter: blur(5px);
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    animation: glowing 20s linear infinite;
+    opacity: 0;
+    transition: opacity .3s ease-in-out;
+    border-radius: 10px;
+}
+
+.glow-on-hover:active {
+    color: #000
+}
+
+.glow-on-hover:active:after {
+    background: transparent;
+}
+
+.glow-on-hover:hover:before {
+    opacity: 1;
+}
+
+.glow-on-hover:after {
+    z-index: -1;
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: #111;
+    left: 0;
+    top: 0;
+    border-radius: 10px;
+}
+.btn-editar {
+    background-color:white; /* Azul moderno */
+    color: black;
+    border: none;
+    padding: 5px 10px; /* Tamanho agradável */
+    border-radius: 8px; /* Cantos arredondados */
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.3s ease, transform 0.1s ease; /* Transição suave */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Sombra sutil */
+}
+
+/* Efeito ao passar o mouse */
+.btn-editar:hover {
+    background-color: #2563eb; /* Azul mais escuro */
+}
+
+/* Efeito ao clicar */
+.btn-editar:active {
+    transform: scale(0.98); /* Botão "afunda" levemente */
+}
+.btn-excluir {
+    background-color:white; /* Azul moderno */
+    color: black;
+    border: none;
+    padding: 5px 10px; /* Tamanho agradável */
+    border-radius: 8px; /* Cantos arredondados */
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.3s ease, transform 0.1s ease; /* Transição suave */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Sombra sutil */
+}
+
+/* Efeito ao passar o mouse */
+.btn-excluir:hover {
+    background-color: #2563eb; /* Azul mais escuro */
+}
+
+/* Efeito ao clicar */
+.btn-excluir:active {
+    transform: scale(0.98); /* Botão "afunda" levemente */
+}
+.input {
+    padding: 7px 15px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    width: 100px;
+    transition: all 0.3s ease; /* Efeito suave */
+    outline: none;
+}
+
+/* Efeito ao clicar */
+.input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+}
+</style>
+</head>
+
+<body> <!--Corpo de sistema, tudo que aparece na tela-->
+
+    <h1>Lista de jogos</h1> <!--h = tag de titulo 01-->
+
+    <input id="input" class="input"><!-- caixa de texto para adicionar nomes dos filmes-->
+    
+    <button class="glow-on-hover" onclick="Adicionarjogos()"> Adicionar jogos</button> <!--botão para enviar os dados do input para o server-->
+
+
+    <ul id="lista"></ul> <!--ul = tag de lista ñ ordenada que apresenta a lista de filmes-->
+
+     <h1>Jogo Preferido</h1> <!--h = tag de titulo 01-->
+
+    <input id="input" class="input"><!-- caixa de texto para adicionar nomes dos filmes-->
+    
+    <button class="glow-on-hover" onclick="Adicionarjogos()"> Adicionar jogos</button> <!--botão para enviar os dados do input para o server-->
+
+
+    <ul id="lista"></ul> <!--ul = tag de lista ñ ordenada que apresenta a lista de filmes-->
+
+
+
+    <script> // script = api
+    // onde crio a comunicação do server com o cliente
+        const lista = document.getElementById('lista') // informo a tag que vão utilizar as api
+        const input = document.getElementById('input') // via id
+
+        function carregar(){ // carrego o meu server no front
+            // utilizo a função nativa do node.js fetch 
+            fetch('/jogos') // defino a rota
+            .then(res => res.json()) //transfomo a resposta em um arquivo .json
+                .then(jogos => { // pego a lista de jogos
+                    jogos.forEach(jogos => { // para cada jogo na lista
+                    mostrar(jogos.id_jogo, jogos.nome_jogo)}) // apresento o nome do jogo
+        })
+        }
+
+        function mostrar(id, nome){ // crio a função de apresentação para mostar os filmes na tela
+            const li = document.createElement('li') //e add um novo tag/item na lista 
+            li.textContent = id + ' - ' + nome + '   '
+
+            const botaoEditar = document.createElement ('button') // crio o botao edit
+            botaoEditar.textContent = 'Editar' // nome do botao
+            botaoEditar.classList.add('btn-editar');
+            botaoEditar.onclick = function(){ // chamo a função
+                Editarjogos (id, nome) // digo o que ela precisa ter
+            }
+
+            const botaoExcluir = document.createElement ('button') // crio o botao edit
+            botaoExcluir.textContent = 'Excluir' // nome do botao
+             botaoExcluir.classList.add('btn-excluir')
+            botaoExcluir.onclick = function(){ // chamo a função
+                Excluirjogos (id, nome) // digo o que ela precisa ter
+            }
+
+
+
+            lista.appendChild(li) // add no final da ul
+            li.appendChild(botaoEditar) // adiciono o botão a cada item da lista
+            li.appendChild(botaoExcluir) 
+        }
+
+        function Adicionarjogos(){ // função add filme
+            // botão funcionar
+            const nome = input.value // add novo valor
+            fetch('/jogos',{ // defino a rota 
+                method: 'POST', //metodo para adicionar POST
+                headers: { // quais são as informações que o server vai ler
+                    'Content-Type': 'application/json'
+                },                body: JSON.stringify({nome: nome}) // trasformos e .json
+            })
+            .then(()=>{ // p/ apresentar o novo item na lista
+                mostrar(nome) //mostra na tela
+            })
+            }
+                
+            function Editarjogos(id, nomeAtual) {
+                const novoNome = prompt('Nome do jogo:', nomeAtual)
+                fetch('/jogos/'+id,{
+                    method: 'PUT', //metodo para atualizar PUT
+                    headers: { // quais são as informações que o server vai ler
+                    'Content-Type': 'application/json'
+                 }, body: JSON.stringify({nome: novoNome}) // trasformos e .json
+            })
+            .then(()=>{ // p/ apresentar o novo item na lista
+                carregar() //mostra na tela
+            })
+        }
+
+
+
+            function Excluirjogos(id, nomeAtual) {
+                fetch('/jogos/'+id,{
+                    method: 'DELETE', //metodo para Excluir DELETE
+            })
+            .then(()=>{ // p/ apresentar o novo item na lista
+                carregar() //carregar a função
+            })
+
+                
+            
+
+
+
+
+
+
+
+
+        }
+       
+        carregar() // uso a função
+    </script>
+
+</body>
+
+
+</html>
